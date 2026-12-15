@@ -1,6 +1,6 @@
 # 모두의 온실 · ModooOnsil
 
-온실 재배에 필요한 정보를 한곳에서 관리하는 웹 애플리케이션입니다. 회원·농장 정보, 작기계획, 재배일지, 온실 정보와 품목별 환경기준을 관리합니다.
+온실 재배에 필요한 정보를 한곳에서 관리하는 웹 애플리케이션의 API 서버입니다. 회원·농장 정보, 작기계획, 재배일지, 온실 정보와 품목별 환경기준을 관리합니다.
 
 현재 기능 개발 및 통합 검증을 진행하고 있습니다.
 
@@ -23,7 +23,7 @@
 | 언어 | Java 21 |
 | 서버 | Spring Boot 4.0.9, Spring MVC |
 | 인증 | Spring Security |
-| 화면 구성 | 정적 HTML, CSS, JavaScript (REST API 호출) |
+| 화면 | 별도 저장소 [ModooOnsil_FE](https://github.com/AgriBioLab/ModooOnsil_FE) (FE 서버가 `/api`를 이 서버로 프록시) |
 | 데이터 접근 | MyBatis Spring Boot Starter 4.0.1 |
 | 데이터베이스 | MariaDB |
 | 빌드 | Gradle Wrapper |
@@ -37,18 +37,15 @@ ModooOnsil/
 ├── src/
 │   ├── main/
 │   │   ├── java/kr/swdl/modooonsil/
-│   │   │   ├── common/         # 공통 엔티티, 화면 주소 → 정적 HTML 연결(PageRouteConfig)
+│   │   │   ├── common/         # 공통 엔티티, 페이지 요청·응답 DTO
 │   │   │   ├── member/         # 회원가입 및 회원·농장 정보 관리
-│   │   │   ├── security/       # 세션 로그인 및 접근 제어
+│   │   │   ├── security/       # 세션 로그인(/api/auth/login·logout) 및 접근 제어
 │   │   │   ├── cultivation/
 │   │   │   │   ├── plan/       # 작기계획
 │   │   │   │   └── diary/      # 재배일지 및 작업 관리
 │   │   │   ├── greenhouse/     # 온실 및 환경변화 이력
 │   │   │   └── cropstandard/   # 품목 및 생육단계별 환경기준
 │   │   └── resources/
-│   │       ├── static/        # 정적 리소스
-│   │       │   ├── pages/     # 화면 HTML (데이터는 JS가 /api로 호출)
-│   │       │   └── css·js·img·fonts·vendor
 │   │       ├── mappers/       # MyBatis SQL 매퍼 XML
 │   │       └── application.yml # 애플리케이션·DB·MyBatis 설정
 │   └── test/                 # 서비스·저장소·보안 등 테스트
@@ -87,7 +84,7 @@ DDL과 더미 데이터 파일은 공개 저장소에 포함하지 않습니다.
 프로젝트 루트에 `.env` 파일을 생성합니다.
 
 ```dotenv
-SERVER_PORT=8080
+SERVER_PORT=8881
 
 DB_DRIVER_NAME=org.mariadb.jdbc.Driver
 DB_URL=jdbc:mariadb://DB_HOST:DB_PORT/DB_NAME
@@ -107,7 +104,7 @@ DB_PASSWORD=YOUR_DB_PASSWORD
 
 `DB_HOST`, `DB_PORT`, `DB_NAME`은 위 예시에서 교체할 문자열이며, 별도로 선언된 환경변수는 아닙니다.
 
-`SERVER_PORT`는 웹 애플리케이션 실행 포트로, DB 접속 포트와 별개입니다.
+`SERVER_PORT`는 API 서버 실행 포트로, DB 접속 포트와 별개입니다. 값을 비우면 8881을 씁니다. FE 서버는 기본으로 `http://localhost:8881`에 `/api`를 프록시합니다.
 
 `.env`는 Git 추적에서 제외됩니다. 실제 접속 정보는 커밋하거나 공개 이슈·PR에 첨부하지 않습니다.
 
@@ -125,7 +122,7 @@ macOS / Linux:
 ./gradlew bootRun
 ```
 
-실행 후 [로컬 홈 페이지](http://localhost:8080/)에 접속합니다. 위 주소는 `SERVER_PORT=8080` 기준입니다.
+화면은 FE 저장소의 서버(기본 `http://localhost:5432`)를 함께 실행해서 접속합니다. 이 서버(8881)에는 화면이 없고 `/api/**`만 있습니다.
 
 외부 MariaDB를 사용하더라도 애플리케이션을 내 컴퓨터에서 실행했다면 웹 접속 주소는 `localhost`입니다. 주요 관리 기능은 로그인이 필요합니다.
 
