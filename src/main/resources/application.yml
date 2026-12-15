@@ -10,6 +10,14 @@ spring:
     password: ${DB_PASSWORD}
   config:
     import: optional:file:.env[.properties]
+jwt:
+  secret-key: ${JWT_SECRET_KEY}
+  expiration-ms: ${JWT_EXPIRATION_MS:1800000}
+  token-prefix: ${JWT_TOKEN_PREFIX:Bearer}
+  header-name: ${JWT_HEADER_NAME:Authorization}
+logging:
+  level:
+    kr.swdl.modooonsil: ${LOG_LEVEL:INFO}
 mybatis:
   mapper-locations: classpath:mappers/**/*.xml
   configuration:

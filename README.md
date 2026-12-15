@@ -6,7 +6,7 @@
 
 | 영역 | 내용 |
 |---|---|
-| 회원·인증 | 회원가입, 세션 로그인(`/api/auth/login`·`logout`), 회원·농장 정보 관리 |
+| 회원·인증 | 회원가입, JWT 로그인(`/api/auth/login`·`logout`), 회원·농장 정보 관리 |
 | 작기계획 | 작기계획 조회·등록·수정·삭제, 시작·종료 |
 | 재배일지 | 재배일지 등록·조회·삭제, 작업 내역 관리 |
 | 온실 | 온실 관리, 환경변화 이력, 환경 이슈 |
@@ -56,7 +56,15 @@ DB_DRIVER_NAME=org.mariadb.jdbc.Driver
 DB_URL=jdbc:mariadb://localhost:3306/modooonsil
 DB_USERNAME=YOUR_DB_USERNAME
 DB_PASSWORD=YOUR_DB_PASSWORD
+JWT_SECRET_KEY=YOUR_JWT_SECRET_KEY
+JWT_EXPIRATION_MS=1800000
+JWT_TOKEN_PREFIX=Bearer
+JWT_HEADER_NAME=Authorization
 ```
+
+`JWT_SECRET_KEY`는 필수이며 64자 이상의 임의 문자열을 씁니다. 나머지 `JWT_*` 항목은 없으면 위 값을 기본으로 씁니다.
+
+요청별 JWT 인증 로그까지 보려면 `LOG_LEVEL=DEBUG`를 추가합니다. (기본 `INFO`)
 
 `SERVER_PORT`를 비우면 8881을 씁니다. FE 서버는 기본으로 `http://localhost:8881`에 `/api`를 프록시합니다.
 
@@ -80,7 +88,7 @@ ModooOnsil_BE/
     ├── main/
     │   ├── java/kr/swdl/modooonsil/
     │   │   ├── common/        # 공통 엔티티, 페이지 요청·응답 DTO
-    │   │   ├── security/      # 세션 로그인, 접근 제어 (SecurityConfig)
+    │   │   ├── security/      # JWT 로그인, 접근 제어 (SecurityConfig)
     │   │   ├── member/        # 회원·농장 정보
     │   │   ├── cultivation/   # plan(작기계획), diary(재배일지·작업)
     │   │   ├── greenhouse/    # 온실
