@@ -1,6 +1,57 @@
-// 공통 레이아웃(Thymeleaf fragments)과 서버 세션.
+// 공통 레이아웃(정적 HTML 페이지)과 서버 세션.
 (() => {
   'use strict';
+
+  // === 0. URL 경로 → 화면 상태 ===
+  // 정적 HTML은 서버 값을 받지 못하므로, 주소(/greenhouses/3/edit 등)에서 화면 종류와 id를 읽어
+  // body의 data-*에 넣는다. 각 페이지 스크립트는 이 값(dataset.greenhouseView, dataset.greenhouseId 등)을 읽는다.
+  //  - <body data-route="/greenhouses" data-route-key="greenhouse">
+  //  - /base → list, /base/new → create, /base/{id} → detail, /base/{id}/edit → edit
+  //  - data-view="create edit"  : 해당 화면이 아니면 요소를 제거
+  //  - data-edit-text="..."     : 수정 화면이면 글자를 바꿈
+  //  - data-edit-href="/x/{id}" : 수정 화면이면 링크를 바꿈
+  //  - data-href="/x/{id}/edit" : 항상 {id}를 채운 링크로 바꿈
+  //  - data-edit-disabled       : 수정 화면이면 비활성화
+  //  - <body data-page-edit="..."> : 화면 종류별 data-page 값
+  function applyRoute() {
+    const body = document.body;
+    const base = body.dataset.route;
+    const key = body.dataset.routeKey;
+    if (!base || !key) return;
+
+    const rest = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : '';
+    const segments = rest.split('/').filter(Boolean);
+    let view = 'list';
+    let id = '';
+    if (segments[0] === 'new') view = 'create';
+    else if (segments.length === 1) [view, id] = ['detail', segments[0]];
+    else if (segments.length >= 2 && segments[1] === 'edit') [view, id] = ['edit', segments[0]];
+
+    body.dataset[key + 'View'] = view;
+    body.dataset[key + 'Id'] = id;
+    const pageKey = 'page' + view.charAt(0).toUpperCase() + view.slice(1);
+    if (body.dataset[pageKey]) body.dataset.page = body.dataset[pageKey];
+
+    const withId = template => template.replaceAll('{id}', encodeURIComponent(id));
+    for (const element of document.querySelectorAll('[data-view]')) {
+      if (!element.dataset.view.split(/\s+/).includes(view)) element.remove();
+    }
+    for (const element of document.querySelectorAll('[data-href]')) {
+      element.setAttribute('href', withId(element.dataset.href));
+    }
+    if (view !== 'edit') return;
+    for (const element of document.querySelectorAll('[data-edit-text]')) {
+      element.textContent = element.dataset.editText;
+    }
+    for (const element of document.querySelectorAll('[data-edit-href]')) {
+      element.setAttribute('href', withId(element.dataset.editHref));
+    }
+    for (const element of document.querySelectorAll('[data-edit-disabled]')) {
+      element.disabled = true;
+    }
+  }
+
+  applyRoute();
 
   const HTML_ESCAPE_MAP = {
     '&': '&amp;',

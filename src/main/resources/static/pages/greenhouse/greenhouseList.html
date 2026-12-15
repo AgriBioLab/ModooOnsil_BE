@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko">
 
   <head>
-    <meta charset="UTF-8" th:remove="all" />
-    <title>모두의온실 | 온실 환경변화</title>
-    <th:block th:replace="~{fragments/common :: headBase}"></th:block>
-    <meta name="viewport" content="width=device-width, initial-scale=1" th:remove="all" />
-    <link rel="stylesheet" href="../../static/vendor/krds/css/component/output.css" th:remove="all" />
-    <link rel="stylesheet" href="../../static/css/common.css" th:remove="all" />
-    <link rel="stylesheet" href="../../static/css/environment.css" th:href="@{/css/environment.css}" />
-    <script src="../../static/js/common.js" defer th:remove="all"></script>
-    <script src="../../static/js/date-picker.js" th:src="@{/js/date-picker.js}" defer></script>
-    <script src="../../static/js/environmentPreview.js" th:remove="all" defer></script>
-    <script th:src="@{/js/environment.js}" defer></script>
+    <title>모두의온실 | 온실 정보</title>
+
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <link rel="icon" href="/img/favicon.svg" type="image/svg+xml" />
+      <link rel="stylesheet" href="/vendor/krds/css/component/output.css" />
+      <link rel="stylesheet" href="/css/common.css" />
+      <script src="/js/common.js?v=20261215-static" defer></script>
+
+    <link rel="stylesheet" href="/css/greenhouse.css" />
+    <script src="/js/greenhouse.js" defer></script>
   </head>
 
-  <body data-page="env-list">
+  <body data-page="gh-list">
     <div class="app">
       <!-- 사이드바 -->
-      <aside th:replace="~{fragments/sidebar :: sidebar}" class="sidebar" id="appSidebar" aria-label="서비스 탐색">
+      <aside class="sidebar" id="appSidebar" aria-label="서비스 탐색">
   <div class="sidebar-head">
     <a class="brand" id="brand" href="/index.html" aria-label="모두의 온실 홈">
       <span class="brand-lockup is-inverse">
-        <img class="brand-mark" src="../../static/img/logo-mark-white.svg" alt="" />
+        <img class="brand-mark" src="/img/logo-mark-white.svg" alt="" />
         <span class="brand-wordmark">모두의 온실</span>
       </span>
     </a>
@@ -92,12 +92,12 @@
         </svg>
         작기계획
       </div>
-      <a class="navbtn nav-sub" th:href="@{/cultivation-plans}" data-go="cycle-list">
+      <a class="navbtn nav-sub" href="/cultivation-plans" data-go="cycle-list">
         작기계획목록
       </a>
       <a
         class="navbtn nav-sub"
-        th:href="@{/cultivation-plans/new}"
+        href="/cultivation-plans/new"
         data-go="cycle-create">
         작기계획등록
       </a>
@@ -115,14 +115,14 @@
         </svg>
         온실
       </div>
-      <a class="navbtn nav-sub" href="#main" aria-current="page" data-go="env-list">
+      <a class="navbtn nav-sub" href="/greenhouses/environments" data-go="env-list">
         온실 환경변화
       </a>
-      <a class="navbtn nav-sub" href="environmentIssueList.html" data-go="issue-list">
+      <a class="navbtn nav-sub" href="/greenhouses/environment-issues" data-go="issue-list">
         온실 환경 이슈
       </a>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses}" data-go="gh-list">온실목록</a>
-      <a class="navbtn nav-sub" th:href="@{/greenhouses/new}" data-go="gh-create">
+      <a class="navbtn nav-sub" href="/greenhouses" data-go="gh-list">온실목록</a>
+      <a class="navbtn nav-sub" href="/greenhouses/new" data-go="gh-create">
         온실등록
       </a>
     </div>
@@ -150,7 +150,7 @@
 
       <div class="workarea">
         <!-- 상단 헤더 -->
-        <header th:replace="~{fragments/header :: header}" class="topbar">
+        <header class="topbar">
   <div class="topbar-start">
     <button
       type="button"
@@ -172,7 +172,7 @@
     </button>
     <a class="topbar-brand" href="/index.html" aria-label="모두의 온실 홈">
       <span class="brand-lockup">
-        <img class="brand-mark" src="../../static/img/logo-mark.svg" alt="" />
+        <img class="brand-mark" src="/img/logo-mark.svg" alt="" />
         <span class="brand-wordmark">모두의 온실</span>
       </span>
     </a>
@@ -191,55 +191,89 @@
         <!-- 본문 -->
         <main>
           <nav class="crumb" aria-label="현재 위치">
-            <span id="crumb">온실 / 온실 환경변화 / 목록</span>
+            <span id="crumb">온실 / 온실 정보 / 목록</span>
           </nav>
 
           <div class="page-content" id="main" tabindex="-1">
-            <div class="pagehead"><h1>온실 환경변화 목록</h1><span class="counter" id="envCount">총 0건</span></div>
-            <section class="panel context-bar-panel" aria-label="조회 온실 및 작기 선택">
-              <div class="panel-body context-bar">
-                <div class="context-bar-fields">
-                  <div class="context-bar-select"><label for="envGh">온실명</label><select class="ctrl" id="envGh"></select></div>
-                  <div class="context-bar-select"><label for="envCycle">작기계획명</label><select class="ctrl" id="envCycle"></select></div>
+            <div id="ghListView">
+
+              <div class="pagehead">
+                <div>
+                  <h1>온실 정보</h1>
                 </div>
-                <div class="context-bar-meta"><span class="bg-light-success" id="envStatus">진행</span><span id="envCrop"></span></div>
               </div>
-            </section>
-            <div id="envLatest"></div>
-            <section class="panel env-history-panel" aria-label="온실 환경변화 이력 조회">
-              <div class="panel-head env-history-head">
-                <div class="env-inline-tabs" role="tablist" aria-label="환경변화 보기 방식">
-                  <button class="env-inline-tab" id="envTabChart" aria-selected="true" role="tab">그래프로 보기</button>
-                  <button class="env-inline-tab" id="envTabTable" aria-selected="false" role="tab">목록으로 보기</button>
-                </div>
-                <div class="env-history-controls">
-                  <label class="env-ctrl-field" id="envMetricLabel"><span>항목</span><select class="ctrl" id="envChartMetric"></select></label>
-                  <div class="env-period-filter">
-                    <label class="env-ctrl-field" for="envTrigger">측정 기간</label>
-                    <div id="envPeriod"></div>
-                    <button class="btn main env-search-btn" id="envDoFilter">검색</button>
+
+              <section class="panel list-section" aria-label="온실 목록">
+                <!-- 검색 필터 -->
+                <form class="list-filter-strip" id="ghFilters">
+                  <label class="list-ctrl-field" for="ghFilterName">
+                    <span>온실명</span>
+                    <select class="ctrl" id="ghFilterName" name="greenhouseName">
+                      <option value="">전체</option>
+                    </select>
+                  </label>
+
+                  <label class="list-ctrl-field" for="ghFilterType">
+                    <span>온실유형</span>
+                    <select class="ctrl" id="ghFilterType" name="greenhouseType">
+                      <option value="">전체</option>
+                    </select>
+                  </label>
+
+                  <label class="list-ctrl-field" for="ghFilterCover">
+                    <span>피복형태</span>
+                    <select class="ctrl" id="ghFilterCover" name="coverType">
+                      <option value="">전체</option>
+                    </select>
+                  </label>
+
+                  <label class="list-ctrl-field" for="ghFilterMedium">
+                    <span>배지형태</span>
+                    <select class="ctrl" id="ghFilterMedium" name="mediumType">
+                      <option value="">전체</option>
+                    </select>
+                  </label>
+
+                  <div class="list-ctrl-actions">
+                    <button type="submit" class="btn main">검색</button>
+                    <button type="button" class="btn" id="ghResetBtn">초기화</button>
+                  </div>
+                </form>
+
+                <!-- 목록 요약 및 등록 버튼 -->
+                <div class="list-summary-bar">
+                  <span class="list-total-count">총 <span class="list-count-value" id="ghTotal">0</span>건</span>
+                  <div class="list-summary-actions">
+                    <a class="btn main" id="ghCreateBtn" href="/greenhouses/new">+ 온실 등록</a>
                   </div>
                 </div>
-              </div>
-              <div id="envChart"></div>
-              <div id="envTable" hidden>
-                <div class="tablewrap"><table class="data-table module-table env-table">
-                  <caption class="sr-only">온실 환경변화 측정 목록</caption>
-                  <thead><tr id="envColumns"><th scope="col">번호</th><th scope="col">측정일시</th></tr></thead>
-                  <tbody id="envRows"></tbody>
-                </table></div>
-                <div class="list-foot"><nav class="pagination" id="envPages" aria-label="환경변화 페이지 이동"></nav></div>
-              </div>
-            </section>
+
+                <!-- 온실 카드 목록 -->
+                <div class="panel-body">
+                  <div class="gh-card-grid" id="ghCardGrid">
+                    <p class="empty">온실 목록을 불러오는 중입니다.</p>
+                  </div>
+                </div>
+                <nav id="ghPagination" class="pagination list-foot" aria-label="온실 목록 페이지" hidden></nav>
+              </section>
+
+            </div>
           </div>
         </main>
 
         <!-- 푸터 -->
-        <footer th:replace="~{fragments/footer :: footer}"></footer>
+        <footer class="site-footer">
+  <strong>모두의온실</strong>
+  <span>농민 누구나 쉽고 간편하게 쓰는 온실 재배관리</span>
+</footer>
       </div>
     </div>
 
-    <div th:replace="~{fragments/common :: toast}"></div>
+    <div
+      class="notice-toast hidden"
+      id="toast"
+      role="status"
+      aria-live="polite"></div>
   </body>
 
 </html>
