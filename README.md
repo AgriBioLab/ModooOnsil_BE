@@ -23,7 +23,7 @@
 | 언어 | Java 21 |
 | 서버 | Spring Boot 4.0.9, Spring MVC |
 | 인증 | Spring Security |
-| 화면 구성 | Thymeleaf, HTML, CSS, JavaScript |
+| 화면 구성 | 정적 HTML, CSS, JavaScript (REST API 호출) |
 | 데이터 접근 | MyBatis Spring Boot Starter 4.0.1 |
 | 데이터베이스 | MariaDB |
 | 빌드 | Gradle Wrapper |
@@ -37,7 +37,7 @@ ModooOnsil/
 ├── src/
 │   ├── main/
 │   │   ├── java/kr/swdl/modooonsil/
-│   │   │   ├── common/         # 공통 엔티티 및 페이지 라우팅
+│   │   │   ├── common/         # 공통 엔티티, 화면 주소 → 정적 HTML 연결(PageRouteConfig)
 │   │   │   ├── member/         # 회원가입 및 회원·농장 정보 관리
 │   │   │   ├── security/       # 세션 로그인 및 접근 제어
 │   │   │   ├── cultivation/
@@ -46,8 +46,9 @@ ModooOnsil/
 │   │   │   ├── greenhouse/     # 온실 및 환경변화 이력
 │   │   │   └── cropstandard/   # 품목 및 생육단계별 환경기준
 │   │   └── resources/
-│   │       ├── templates/     # Thymeleaf 페이지 및 공통 템플릿
-│   │       ├── static/        # CSS·JavaScript·이미지 등 정적 리소스
+│   │       ├── static/        # 정적 리소스
+│   │       │   ├── pages/     # 화면 HTML (데이터는 JS가 /api로 호출)
+│   │       │   └── css·js·img·fonts·vendor
 │   │       ├── mappers/       # MyBatis SQL 매퍼 XML
 │   │       └── application.yml # 애플리케이션·DB·MyBatis 설정
 │   └── test/                 # 서비스·저장소·보안 등 테스트
