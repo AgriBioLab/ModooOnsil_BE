@@ -38,6 +38,8 @@ class CropStandardServiceTest {
 
         assertEquals(3, standards.size());
         assertTrue(standards.stream().allMatch(standard -> ROSE_CROP_ID.equals(standard.getCropId())));
+        assertTrue(standards.stream().allMatch(standard -> standard.getStandardId() != null
+                && "장미".equals(standard.getCropName()) && "레드나오미".equals(standard.getVarietyName())));
         assertEquals(stageOrders.stream().sorted(Comparator.nullsLast(Comparator.naturalOrder())).toList(),
                 stageOrders);
     }

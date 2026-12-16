@@ -18,6 +18,11 @@ repositories {
 	mavenCentral()
 }
 
+// 테스트용 내장 MariaDB 실행 파일 (OS별)
+def osName = System.getProperty('os.name').toLowerCase()
+def embeddedMariaDb = osName.contains('win') && !osName.contains('darwin') ? 'mariaDB4j-db-winx64'
+		: osName.contains('mac') ? 'mariaDB4j-db-macos-arm64' : 'mariaDB4j-db-linux64'
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -31,6 +36,8 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:4.0.1'
+	testImplementation 'ch.vorburger.mariaDB4j:mariaDB4j-core:3.3.1'
+	testRuntimeOnly "ch.vorburger.mariaDB4j:${embeddedMariaDb}:11.4.5"
 	testCompileOnly 'org.projectlombok:lombok'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testAnnotationProcessor 'org.projectlombok:lombok'

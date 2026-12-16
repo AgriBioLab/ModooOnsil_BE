@@ -75,7 +75,7 @@ JWT_HEADER_NAME=Authorization
 ./gradlew test        # Windows: .\gradlew.bat test
 ```
 
-화면 확인은 FE 서버를 함께 실행해서 `http://localhost:5432`로 접속합니다. DB를 쓰는 테스트는 테이블이 준비된 DB가 필요합니다.
+화면 확인은 FE 서버를 함께 실행해서 `http://localhost:5432`로 접속합니다. 테스트는 `.env`의 DB 대신 내장 MariaDB를 자동으로 띄워 `schema.sql`과 `fixtures.sql`로 초기화하므로 DB를 따로 준비하지 않아도 됩니다. (첫 실행 때 내장 DB를 내려받습니다)
 
 ## 폴더 구조
 
