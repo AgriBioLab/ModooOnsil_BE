@@ -75,8 +75,6 @@ JWT_HEADER_NAME=Authorization
 ./gradlew test        # Windows: .\gradlew.bat test
 ```
 
-화면 확인은 FE 서버를 함께 실행해서 `http://localhost:5432`로 접속합니다. DB를 쓰는 테스트는 테이블이 준비된 DB가 필요합니다.
-
 ## 폴더 구조
 
 ```text

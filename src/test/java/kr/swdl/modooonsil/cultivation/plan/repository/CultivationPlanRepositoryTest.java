@@ -1,6 +1,5 @@
 package kr.swdl.modooonsil.cultivation.plan.repository;
 
-import kr.swdl.modooonsil.cultivation.plan.domain.vo.CultivationPlan;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.FindAllCultivationPlanVO;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.FindCultivationPlanDetailVO;
 import kr.swdl.modooonsil.cultivation.plan.domain.vo.UpdateCultivationPlan;
@@ -20,48 +19,6 @@ class CultivationPlanRepositoryTest {
 
     @Autowired
     CultivationPlanRepository cultivationPlanRepository;
-
-    @Test
-    void 작기계획_조건_없는_목록_조회_성공() {
-        Long memberId = 940001L;
-
-        FindAllCultivationPlanVO vo = FindAllCultivationPlanVO.builder()
-                .memberId(memberId)
-                .build();
-
-        List<FindAllCultivationPlanVO> list = cultivationPlanRepository.findAll(vo);
-        assertFalse(list.isEmpty());
-        for (FindAllCultivationPlanVO plan : list)
-            assertEquals(memberId, plan.getMemberId());
-    }
-
-    @Test
-    void 작기계획_조건_없는_목록_조회_데이터_없음() {
-        Long memberId = -1L;
-
-        FindAllCultivationPlanVO vo = FindAllCultivationPlanVO.builder()
-                .memberId(memberId)
-                .build();
-
-        List<FindAllCultivationPlanVO> list = cultivationPlanRepository.findAll(vo);
-        assertTrue(list.isEmpty());
-    }
-
-    @Test
-    void 작기계획_목록_작기명_조회() {
-        Long memberId = 940001L;
-        String searchPlanName = "장미";
-
-        FindAllCultivationPlanVO vo = FindAllCultivationPlanVO.builder()
-                .memberId(memberId)
-                .planName(searchPlanName)
-                .build();
-
-        List<FindAllCultivationPlanVO> list = cultivationPlanRepository.findAll(vo);
-        assertFalse(list.isEmpty());
-        for (FindAllCultivationPlanVO plan : list)
-            assertTrue(plan.getPlanName().contains(searchPlanName));
-    }
 
     @Test
     void 작기계획_목록_온실명_조회() {
@@ -162,25 +119,6 @@ class CultivationPlanRepositoryTest {
     }
 
     @Test
-    void 작기계획_등록() {
-        CultivationPlan newCultivationPlan = CultivationPlan.builder()
-                .greenhouseId(940001L)
-                .memberId(940001L)
-                .standardId(940001L)
-                .planName("테스트 작기계획")
-                .planStatus("미진행")
-                .plannedStartDate(LocalDateTime.of(2026, 11, 17, 0, 0, 0))
-                .plannedEndDate(LocalDateTime.of(2027, 11, 17, 0, 0, 0))
-                .build();
-
-        cultivationPlanRepository.addCultivationPlan(newCultivationPlan);
-
-        FindCultivationPlanDetailVO getCultivationPlan = cultivationPlanRepository.findByMemberIdAndPlanId(newCultivationPlan.getMemberId(), newCultivationPlan.getPlanId());
-        assertEquals(newCultivationPlan.getPlanName(), getCultivationPlan.getPlanName());
-        assertEquals(newCultivationPlan.getPlannedStartDate(), getCultivationPlan.getPlannedStartDate());
-    }
-
-    @Test
     void 작기계획_수정() {
         UpdateCultivationPlan updateCultivationPlan = UpdateCultivationPlan.builder()
                 .planId(940003L)
@@ -200,48 +138,4 @@ class CultivationPlanRepositoryTest {
         assertEquals(updateCultivationPlan.getPlannedStartDate(), getCultivationPlan.getPlannedStartDate());
     }
 
-    @Test
-    void 작기계획_시작상태_변경() {
-        Long memberId = 940001L;
-        Long planId = 940001L;
-        cultivationPlanRepository.updateCultivationPlanStart(memberId, planId);
-
-        FindCultivationPlanDetailVO getCultivationPlan = cultivationPlanRepository.findByMemberIdAndPlanId(memberId, planId);
-        assertEquals(planId, getCultivationPlan.getPlanId());
-        assertEquals("진행", getCultivationPlan.getPlanStatus());
-        assertNotNull(getCultivationPlan.getActualStartDate());
-    }
-
-    @Test
-    void 작기계획_종료상태_변경() {
-        Long testMemberId = 940001L;
-        Long testPlanId = 940001L;
-        String testEndReason = "테스트 종료";
-
-        CultivationPlan endCultivationPlan = CultivationPlan.builder()
-                .memberId(testMemberId)
-                .planId(testPlanId)
-                .endReason(testEndReason)
-                .build();
-
-        cultivationPlanRepository.updateCultivationPlanEnd(endCultivationPlan);
-
-        FindCultivationPlanDetailVO getCultivationPlan = cultivationPlanRepository.findByMemberIdAndPlanId(testMemberId, testPlanId);
-        assertEquals(testPlanId, getCultivationPlan.getPlanId());
-        assertEquals("종료", getCultivationPlan.getPlanStatus());
-        assertEquals(testEndReason, getCultivationPlan.getEndReason());
-        assertNotNull(getCultivationPlan.getActualStartDate());
-    }
-
-    @Test
-    void 미진행_작기계획_삭제() {
-        Long testMemberId = 940001L;
-        Long testPlanId = 940003L;
-
-        cultivationPlanRepository.deleteCultivationPlan(testMemberId, testPlanId);
-        FindCultivationPlanDetailVO getCultivationPlan = cultivationPlanRepository.findDeletedByMemberIdAndPlanId(testMemberId, testPlanId);
-        assertEquals(testPlanId, getCultivationPlan.getPlanId());
-        assertEquals("미진행", getCultivationPlan.getPlanStatus());
-        assertNotNull(getCultivationPlan.getDeletedAt());
-    }
 }

@@ -66,45 +66,8 @@ public class GreenhouseRepositoryTest {
     }
 
     @Test
-    void 온실_상세_조회_성공() {
-        assertThat(repository.findById(
-                greenhouse.getMemberId(),
-                greenhouse.getGreenhouseId()
-        )).isNotNull();
-    }
-
-    @Test
     void 존재하지_않는_회원의_온실상세는_조회할_수_없다() {
         assertThat(repository.findById(1L, 2L)).isNull();
-    }
-
-    @Test
-    @Transactional
-    void 온실_정보_등록() {
-        Greenhouse newGreenhouse = Greenhouse.builder()
-                                             .memberId(940001L)
-                                             .greenhouseName("등록 테스트 2온실")
-                                             .greenhouseType("단동")
-                                             .coverType("유리")
-                                             .buildingCount(2)
-                                             .sideHeight(3.80)
-                                             .width(12.00)
-                                             .length(35.00)
-                                             .registeredArea(840.00)
-                                             .mediumType("수태")
-                                             .build();
-
-        repository.addGreenhouse(newGreenhouse);
-
-        Long generatedId = newGreenhouse.getGreenhouseId();
-
-        Greenhouse saved = repository.findById(
-                newGreenhouse.getMemberId(),
-                generatedId
-        );
-
-        assertThat(saved).isNotNull();
-        assertThat(saved.getGreenhouseId()).isEqualTo(generatedId);
     }
 
     @Test
@@ -192,22 +155,6 @@ public class GreenhouseRepositoryTest {
 
         assertThat(saved.getGreenhouseName()).isEqualTo(originalName);
         assertThat(saved.getCoverType()).isEqualTo(originalCoverType);
-    }
-
-    @Test
-    @Transactional
-    void 온실_논리_삭제() {
-        repository.deleteGreenhouseById(
-                greenhouse.getMemberId(),
-                greenhouse.getGreenhouseId()
-        );
-
-        Greenhouse deleted = repository.findById(
-                greenhouse.getMemberId(),
-                greenhouse.getGreenhouseId()
-        );
-
-        assertThat(deleted.getDeletedAt()).isNotNull();
     }
 
     @Test

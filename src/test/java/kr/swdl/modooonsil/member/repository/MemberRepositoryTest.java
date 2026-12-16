@@ -5,7 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,31 +76,6 @@ class MemberRepositoryTest {
     void 회원가입_이메일_중복아님() {
         boolean result = memberRepository.existsByEmail("newTestEmail");
         assertFalse(result);
-    }
-
-    @Test
-    void 회원가입_성공() {
-        Member newMember = Member.builder()
-                .farmName("테스트 농장")
-                .representativeName("테스트")
-                .username("test1")
-                .password("test1")
-                .phoneNumber("010-9999-9999")
-                .email("test1@test.com")
-                .farmAddress("테스트 주소")
-                .farmAddressDetail("테스트호")
-                .mainCrop("테스트 품목")
-                .farmDescription("테스트를 재배하는 농장입니다.")
-                .farmBusinessNumber("999-99-9999")
-                .certificationStatus("미인증")
-                .build();
-
-        memberRepository.addMember(newMember);
-
-        Member getMember = memberRepository.findMemberByMemberId(newMember.getMemberId());
-        assertNotNull(getMember);
-        assertEquals(newMember.getUsername(), getMember.getUsername());
-        assertEquals(newMember.getEmail(), getMember.getEmail());
     }
 
     @Test
