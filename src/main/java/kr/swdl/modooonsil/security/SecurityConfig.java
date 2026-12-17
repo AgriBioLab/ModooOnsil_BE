@@ -52,6 +52,8 @@ public class SecurityConfig {
                 // 로그인 이후 요청의 토큰 검증
                 .addFilter(new JwtBasicAuthenticationFilter(authenticationManager, memberRepository, jwtProperties))
                 .authorizeHttpRequests(auth -> auth
+                        // Swagger UI와 OpenAPI 문서. 운영에서는 springdoc을 꺼서 이 주소 자체가 없다.
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/members/availability").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members").permitAll()
                         // 오류 응답(JSON)이 401로 가려지지 않게 한다.

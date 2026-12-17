@@ -23,7 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/greenhouses")
 @Validated
-public class GreenhouseRestController {
+public class GreenhouseRestController implements GreenhouseApiDocs {
 
     private final GreenhouseService greenhouseService;
 

@@ -25,7 +25,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/cultivation-diaries")
-public class CultivationDiaryRestController {
+public class CultivationDiaryRestController implements CultivationDiaryApiDocs {
     private final CultivationDiaryService service;
 
     @GetMapping
