@@ -19,9 +19,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,7 +35,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/environment-issues")
 @Validated
-public class EnvironmentIssueRestController {
+public class EnvironmentIssueRestController implements EnvironmentIssueApiDocs {
 
     private final EnvironmentIssueService environmentIssueService;
 
@@ -71,7 +71,7 @@ public class EnvironmentIssueRestController {
         return ResponseEntity.ok(environmentIssueService.findByMemberIdAndIssueId(memberId, issueId));
     }
 
-    @RequestMapping(value = "/{issueId}", method = {RequestMethod.PATCH, RequestMethod.PUT})
+    @PutMapping("/{issueId}")
     public ResponseEntity<EnvironmentIssue> updateAction(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable @Positive Long issueId,

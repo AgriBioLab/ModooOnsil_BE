@@ -15,6 +15,20 @@ jwt:
   expiration-ms: ${JWT_EXPIRATION_MS:1800000}
   token-prefix: ${JWT_TOKEN_PREFIX:Bearer}
   header-name: ${JWT_HEADER_NAME:Authorization}
+springdoc:
+  # 운영에서는 끈다. 로컬은 .env에 SWAGGER_ENABLED=true를 넣어 켠다.
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    # 새로고침해도 Authorize에 넣은 JWT를 유지한다.
+    persist-authorization: true
+  default-produces-media-type: application/json
+  paths-to-match: /api/**
 logging:
   level:
     kr.swdl.modooonsil: ${LOG_LEVEL:INFO}

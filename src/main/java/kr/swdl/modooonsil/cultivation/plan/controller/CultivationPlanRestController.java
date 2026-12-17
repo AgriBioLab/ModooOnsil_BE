@@ -32,7 +32,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/cultivation-plans")
 @Validated
-public class CultivationPlanRestController {
+public class CultivationPlanRestController implements CultivationPlanApiDocs {
 
     private final CultivationPlanService planService;
 
@@ -105,9 +105,9 @@ public class CultivationPlanRestController {
 
     /*
      * 4. 작기 정보 변경
-     * PATCH /api/cultivation-plans/{planId}
+     * PUT /api/cultivation-plans/{planId}
      */
-    @PatchMapping("/{planId}")
+    @PutMapping("/{planId}")
     public ResponseEntity<FindCultivationPlanDetailVO> updateCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails,
                                                                              @PathVariable @Positive Long planId,
                                                                              @Valid @RequestBody UpdateCultivationPlanRequest request) {
