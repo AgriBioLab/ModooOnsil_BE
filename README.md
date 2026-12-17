@@ -60,11 +60,14 @@ JWT_SECRET_KEY=YOUR_JWT_SECRET_KEY
 JWT_EXPIRATION_MS=1800000
 JWT_TOKEN_PREFIX=Bearer
 JWT_HEADER_NAME=Authorization
+SWAGGER_ENABLED=true
 ```
 
 `JWT_SECRET_KEY`는 필수이며 64자 이상의 임의 문자열을 씁니다. 나머지 `JWT_*` 항목은 없으면 위 값을 기본으로 씁니다.
 
 요청별 JWT 인증 로그까지 보려면 `LOG_LEVEL=DEBUG`를 추가합니다. (기본 `INFO`)
+
+`SWAGGER_ENABLED`는 로컬에서만 `true`로 둡니다. 비우면 `false`라서 운영(EC2)에서는 Swagger 문서와 화면이 등록되지 않습니다.
 
 `SERVER_PORT`를 비우면 8881을 씁니다. FE 서버는 기본으로 `http://localhost:8881`에 `/api`를 프록시합니다.
 
@@ -74,6 +77,15 @@ JWT_HEADER_NAME=Authorization
 ./gradlew bootRun     # Windows: .\gradlew.bat bootRun
 ./gradlew test        # Windows: .\gradlew.bat test
 ```
+
+### 5. API 문서 (Swagger)
+
+`SWAGGER_ENABLED=true`로 실행한 뒤 http://localhost:8881/swagger-ui.html 에 접속합니다. OpenAPI JSON은 `/v3/api-docs`입니다.
+
+1. `01. 인증·회원`의 로그인을 실행하고, 응답 헤더 `Authorization`의 `Bearer ` 뒤 토큰 값을 복사합니다.
+2. 오른쪽 위 Authorize에 토큰만 붙여 넣으면 나머지 API를 호출할 수 있습니다.
+
+컨트롤러별 문서는 같은 controller 패키지의 `*ApiDocs` 인터페이스에, 공통 설정은 `common/swagger`에 있습니다. 수정 API는 PUT만 씁니다.
 
 ## 폴더 구조
 

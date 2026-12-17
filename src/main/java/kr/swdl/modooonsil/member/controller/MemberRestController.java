@@ -23,7 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequiredArgsConstructor
-public class MemberRestController {
+public class MemberRestController implements MemberApiDocs {
     private final MemberService memberService;
 
     @GetMapping("/api/auth/me")

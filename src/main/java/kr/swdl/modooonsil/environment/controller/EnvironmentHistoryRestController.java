@@ -30,7 +30,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/cultivation-plans/{planId}/environment-history")
 @Validated
-public class EnvironmentHistoryRestController {
+public class EnvironmentHistoryRestController implements EnvironmentHistoryApiDocs {
 
     private final EnvironmentHistoryService environmentHistoryService;
 
