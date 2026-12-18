@@ -114,4 +114,27 @@ INSERT INTO `greenhouse` (
 ) VALUES
     (941018, 940001, '햇살 27온실', '2026-01-08 09:00:00', '연동', '비닐', 3, 4, 11, 35, 385, '수태', NULL, NULL);
 
+INSERT INTO `cultivation_diary_task_image` (
+    `task_image_id`, `task_id`, `image_url`, `image_name`, `image_type`, `image_size`, `created_at`, `deleted_at`
+) VALUES
+      (940001, 940001, 'https://test.example/diary/940001-1.jpg', '관수_1.jpg', 'image/jpeg', 204800, '2026-10-02 09:30:00', NULL),
+      (940002, 940001, 'https://test.example/diary/940001-2.jpg', '관수_2.jpg', 'image/jpeg', 204800, '2026-10-02 09:30:01', NULL),
+      (940003, 940001, 'https://test.example/diary/940001-3.png', '관수_3.png', 'image/png', 512000, '2026-10-02 09:30:02', NULL),
+      (940004, 940003, 'https://test.example/diary/940003-1.jpg', '예찰_1.jpg', 'image/jpeg', 204800, '2026-10-02 09:40:00', NULL),
+      (940005, 940003, 'https://test.example/diary/940003-2.jpg', '예찰_2.jpg', 'image/jpeg', 204800, '2026-10-02 09:40:01', NULL),
+      (940006, 940005, 'https://test.example/diary/940005-1.jpg', '환기창_1.jpg', 'image/jpeg', 204800, '2026-10-02 09:50:00', NULL),
+      (940007, 940005, 'https://test.example/diary/940005-2.jpg', '환기창_2.jpg', 'image/jpeg', 204800, '2026-10-02 09:50:01', NULL),
+      (940008, 940005, 'https://test.example/diary/940005-3.jpg', '환기창_3.jpg', 'image/jpeg', 204800, '2026-10-02 09:50:02', NULL),
+      (940009, 940006, 'https://test.example/diary/940006-1.jpg', '환기창_4.jpg', 'image/jpeg', 204800, '2026-10-02 10:30:00', NULL),
+      (940010, 940006, 'https://test.example/diary/940006-deleted.jpg', '삭제됨.jpg', 'image/jpeg', 204800, '2026-10-02 10:30:01', '2026-10-02 11:00:00'),
+      (940011, 940007, 'https://test.example/diary/940007-1.jpg', '꽃봉오리_1.jpg', 'image/jpeg', 204800, '2026-10-24 09:30:00', NULL);
+
+INSERT INTO `cultivation_diary_task_template` (
+    `template_id`, `member_id`, `template_name`, `task_name`, `task_type`, `task_content`, `created_at`, `updated_at`
+) VALUES
+      (940001, 940001, '오전 관수', '양액 관수', '관수', '점적 관수 20분', '2026-12-01 09:00:00', NULL),
+      (940002, 940001, '주간 방제', '병해충 예찰', '방제', '황색 점착 트랩 확인', '2026-12-02 09:00:00', '2026-12-10 09:00:00'),
+      (940003, 940001, '환기 점검', '환기창 조절', '환경 조절', NULL, '2026-12-03 09:00:00', NULL),
+      (940004, 940002, '오전 관수', '국화 관수', '관수', '오전 9시 관수', '2026-12-01 09:00:00', NULL);
+
 COMMIT;

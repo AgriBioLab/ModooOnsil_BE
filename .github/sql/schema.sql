@@ -168,6 +168,40 @@ CREATE TABLE `farm_member` (
                                `deleted_at`	DATETIME	NULL
 );
 
+DROP TABLE IF EXISTS `cultivation_diary_task_image`;
+
+CREATE TABLE `cultivation_diary_task_image` (
+                                                `task_image_id` BIGINT       NOT NULL AUTO_INCREMENT,
+                                                `task_id`       BIGINT       NOT NULL,
+                                                `image_url`     VARCHAR(500) NULL,
+                                                `image_name`    VARCHAR(255) NULL,
+                                                `image_type`    VARCHAR(50)	 NULL,
+                                                `image_size`    BIGINT		 NULL,
+                                                `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                                `updated_at`    DATETIME     NULL,
+                                                `deleted_at`    DATETIME     NULL,
+                                                PRIMARY KEY (`task_image_id`),
+                                                KEY `IX_task_image_task` (`task_id`),
+                                                CONSTRAINT `FK_cultivation_diary_task_TO_cultivation_diary_task_image_1`
+                                                    FOREIGN KEY (`task_id`) REFERENCES `cultivation_diary_task` (`task_id`)
+);
+
+DROP TABLE IF EXISTS `cultivation_diary_task_template`;
+
+CREATE TABLE `cultivation_diary_task_template` (
+                                                   `template_id`   BIGINT       NOT NULL AUTO_INCREMENT,
+                                                   `member_id`     BIGINT       NOT NULL,
+                                                   `template_name` VARCHAR(100) NULL,
+                                                   `task_name`     VARCHAR(100) NULL,
+                                                   `task_type`     VARCHAR(30)  NULL,
+                                                   `task_content`  VARCHAR(300) NULL,
+                                                   `created_at`    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                                   `updated_at`    DATETIME     NULL,
+                                                   PRIMARY KEY (`template_id`),
+                                                   CONSTRAINT `FK_farm_member_TO_cultivation_diary_task_template_1`
+                                                       FOREIGN KEY (`member_id`) REFERENCES `farm_member` (`member_id`)
+);
+
 ALTER TABLE `greenhouse` ADD CONSTRAINT `FK_farm_member_TO_greenhouse_1` FOREIGN KEY (
                                                                                       `member_id`
     )
