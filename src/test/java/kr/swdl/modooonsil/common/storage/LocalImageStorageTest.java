@@ -57,6 +57,8 @@ class LocalImageStorageTest {
     void 허용하지_않는_확장자는_저장하지_않는다() {
         assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("script.html")));
         assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("확장자없음")));
+        // HEIC는 크롬·안드로이드에서 볼 수 없어서 받지 않는다.
+        assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("아이폰.heic")));
     }
 
     @Test
