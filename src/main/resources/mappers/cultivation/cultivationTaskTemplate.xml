@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kr.swdl.modooonsil.cultivation.template.repository.CultivationTaskTemplateRepository">
+
+    <select id="findAllByMemberIdAndSearchText" resultType="kr.swdl.modooonsil.cultivation.template.domain.vo.TaskTemplate">
+        SELECT template_id,
+               member_id,
+               template_name,
+               task_name,
+               task_type,
+               task_content,
+               created_at,
+               updated_at
+        FROM cultivation_diary_task_template
+        WHERE member_id = #{memberId}
+        <if test="searchText != null and searchText != ''">
+            AND (template_name LIKE CONCAT('%', #{searchText}, '%')
+            OR task_name LIKE CONCAT('%', #{searchText}, '%')
+            OR task_type LIKE CONCAT('%', #{searchText}, '%')
+            OR task_content LIKE CONCAT('%', #{searchText}, '%'))
+        </if>
+        ORDER BY COALESCE(updated_at, created_at) DESC, template_id DESC
+    </select>
+
+    <select id="findByMemberIdAndTemplateId" parameterType="Long" resultType="kr.swdl.modooonsil.cultivation.template.domain.vo.TaskTemplate">
+        SELECT template_id,
+               member_id,
+               template_name,
+               task_name,
+               task_type,
+               task_content,
+               created_at,
+               updated_at
+        FROM cultivation_diary_task_template
+        WHERE template_id = #{templateId}
+          AND member_id = #{memberId};
+    </select>
+
+    <update id="updateTaskTemplate" parameterType="kr.swdl.modooonsil.cultivation.template.domain.vo.TaskTemplate">
+        UPDATE cultivation_diary_task_template
+        SET template_name = #{templateName},
+            task_name = #{taskName},
+            task_type = #{taskType},
+            task_content = #{taskContent},
+            updated_at = NOW()
+        WHERE template_id = #{templateId}
+          AND member_id = #{memberId};
+    </update>
+
+    <delete id="deleteTaskTemplate" parameterType="Long">
+        DELETE FROM cultivation_diary_task_template
+        WHERE template_id = #{templateId}
+          AND member_id = #{memberId};
+    </delete>
+
+    <insert id="addTaskTemplate"
+            parameterType="kr.swdl.modooonsil.cultivation.template.domain.vo.TaskTemplate"
+            useGeneratedKeys="true"
+            keyProperty="templateId"
+            keyColumn="template_id">
+        INSERT INTO cultivation_diary_task_template (
+            member_id, template_name, task_name, task_type, task_content, created_at
+        )
+        VALUES (
+                   #{memberId}, #{templateName}, #{taskName}, #{taskType}, #{taskContent}, NOW()
+               );
+    </insert>
+
+    <select id="existTemplateName" parameterType="kr.swdl.modooonsil.cultivation.template.domain.vo.TaskTemplate" resultType="boolean">
+        SELECT EXISTS (
+        SELECT 1
+        FROM cultivation_diary_task_template
+        WHERE member_id = #{memberId}
+        AND template_name = #{templateName}
+        <if test="templateId != null">
+            AND template_id != #{templateId} -- 수정 시에만
+        </if>
+        ) AS duplicated;
+    </select>
+
+</mapper>
