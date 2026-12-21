@@ -12,6 +12,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @Transactional
@@ -45,6 +46,25 @@ class CultivationDiaryTaskRepositoryTest {
 
         assertThat(taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID))
                 .hasSize(beforeCount + 2);
+    }
+
+    @Test
+    void 재배일지_작업_한_건_등록하면_생성된_ID를_채운다() {
+        CultivationDiaryTask watering = CultivationDiaryTask.builder()
+                .taskName("저녁 관수")
+                .taskType("관수")
+                .taskTime(LocalDateTime.of(2026, 10, 2, 18, 0))
+                .taskStatus("미완료")
+                .build();
+        assertNull(watering.getTaskId());
+
+        taskRepository.addTask(DIARY_ID, watering);
+
+        // 사진을 붙이려면 이 ID가 필요하다.
+        assertNotNull(watering.getTaskId());
+        assertThat(taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID))
+                .extracting(CultivationDiaryTask::getTaskId)
+                .contains(watering.getTaskId());
     }
 
     @Test

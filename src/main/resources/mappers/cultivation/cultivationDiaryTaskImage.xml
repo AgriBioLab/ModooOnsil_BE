@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    작업 사진 쿼리.
+    사진 → 작업 → 일지 → 작기계획 순서로 JOIN해서 p.member_id로 주인을 확인한다.
+    사진 삭제는 하드 DELETE(행을 실제로 지움)다. 예전 소프트 삭제 데이터가 남아 있을 수 있어 조회에서는 i.deleted_at IS NULL로 거른다.
+-->
+<mapper namespace="kr.swdl.modooonsil.cultivation.diary.task.repository.CultivationDiaryTaskImageRepository">
+
+    <select id="findAllByDiaryId" resultType="kr.swdl.modooonsil.cultivation.diary.task.domain.CultivationDiaryTaskImage">
+        SELECT i.task_image_id,
+               i.task_id,
+               i.image_url,
+               i.image_name,
+               i.image_type,
+               i.image_size,
+               i.created_at
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+          AND i.deleted_at IS NULL
+          AND t.deleted_at IS NULL
+          AND d.deleted_at IS NULL
+          AND p.deleted_at IS NULL
+        ORDER BY t.task_time ASC, t.task_id ASC, i.task_image_id ASC
+    </select>
+
+    <select id="findById" resultType="kr.swdl.modooonsil.cultivation.diary.task.domain.CultivationDiaryTaskImage">
+        SELECT i.task_image_id,
+               i.task_id,
+               i.image_url,
+               i.image_name,
+               i.image_type,
+               i.image_size,
+               i.created_at
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE i.task_image_id = #{taskImageId}
+          AND d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+          AND i.deleted_at IS NULL
+          AND t.deleted_at IS NULL
+          AND d.deleted_at IS NULL
+          AND p.deleted_at IS NULL
+    </select>
+
+    <!-- FOR UPDATE: 트랜잭션이 끝날 때까지 다른 요청은 이 일지 행을 잠글 수 없어 기다린다. -->
+    <select id="lockDiary" resultType="long">
+        SELECT d.diary_id
+        FROM cultivation_diary AS d
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+          AND d.deleted_at IS NULL
+          AND p.deleted_at IS NULL
+        FOR UPDATE
+    </select>
+
+    <!-- 주인 확인은 lockDiary에서 먼저 하므로 여기서는 일지 ID로만 센다. -->
+    <select id="countByDiaryId" resultType="int">
+        SELECT COUNT(*)
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        WHERE t.diary_id = #{diaryId}
+          AND i.deleted_at IS NULL
+          AND t.deleted_at IS NULL
+    </select>
+
+    <select id="existsTask" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM cultivation_diary_task AS t
+            JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+            JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+            WHERE t.task_id = #{taskId}
+              AND t.diary_id = #{diaryId}
+              AND p.member_id = #{memberId}
+              AND t.deleted_at IS NULL
+              AND d.deleted_at IS NULL
+              AND p.deleted_at IS NULL
+        )
+    </select>
+
+    <insert id="addImages">
+        INSERT INTO cultivation_diary_task_image (
+            task_id, image_url, image_name, image_type, image_size, created_at
+        )
+        VALUES
+        <foreach collection="images" item="image" separator=",">
+            (#{taskId}, #{image.imageUrl}, #{image.imageName}, #{image.imageType}, #{image.imageSize}, CURRENT_TIMESTAMP)
+        </foreach>
+    </insert>
+
+    <!-- DELETE i FROM ... JOIN ...: JOIN한 테이블 중 i(사진) 행만 지운다. -->
+    <delete id="deleteImage">
+        DELETE i
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE i.task_image_id = #{taskImageId}
+          AND d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+          AND i.deleted_at IS NULL
+          AND t.deleted_at IS NULL
+          AND d.deleted_at IS NULL
+          AND p.deleted_at IS NULL
+    </delete>
+
+    <!-- 작업 삭제(deleteTasks)와 같은 트랜잭션에서 호출한다. 순서가 바뀌어도 지워지도록 t.deleted_at 조건은 넣지 않는다. -->
+    <delete id="deleteImagesByTaskIds">
+        DELETE i
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+          AND t.task_id IN
+        <foreach collection="taskIds" item="taskId" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+
+    <!-- 일지 삭제(deleteDiaryById)와 같은 트랜잭션에서 호출한다. 순서가 바뀌어도 지워지도록 d.deleted_at 조건은 넣지 않는다. -->
+    <delete id="deleteImagesByDiaryId">
+        DELETE i
+        FROM cultivation_diary_task_image AS i
+        JOIN cultivation_diary_task AS t ON t.task_id = i.task_id
+        JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
+        JOIN cultivation_plan AS p ON p.plan_id = d.plan_id
+        WHERE d.diary_id = #{diaryId}
+          AND p.member_id = #{memberId}
+    </delete>
+
+</mapper>

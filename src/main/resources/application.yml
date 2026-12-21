@@ -10,6 +10,14 @@ spring:
     password: ${DB_PASSWORD}
   config:
     import: optional:file:.env[.properties]
+  servlet:
+    multipart:
+      # 기본값은 1MB라 휴대폰 사진 한 장도 막힌다. 한 장 10MB, 한 번에 올리는 전체 50MB까지 허용한다.
+      max-file-size: 10MB
+      max-request-size: 50MB
+storage:
+  # 사진 파일을 저장할 폴더. Docker에서는 UPLOAD_DIR=/app/uploads로 바꾸고 볼륨을 연결한다.
+  upload-dir: ${UPLOAD_DIR:uploads}
 jwt:
   secret-key: ${JWT_SECRET_KEY}
   expiration-ms: ${JWT_EXPIRATION_MS:1800000}
