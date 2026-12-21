@@ -38,3 +38,6 @@ logs/
 ### OS ###
 .DS_Store
 Thumbs.db
+
+### 업로드된 사진 (로컬 실행 시 storage.upload-dir 기본값) ###
+/uploads/

@@ -32,6 +32,17 @@
         </foreach>
     </insert>
 
+    <!-- useGeneratedKeys: INSERT 뒤 DB가 만든 task_id를 파라미터 task의 taskId 필드에 넣어 준다. -->
+    <insert id="addTask" useGeneratedKeys="true" keyProperty="task.taskId" keyColumn="task_id">
+        INSERT INTO cultivation_diary_task (
+        diary_id, task_name, task_type, task_time, task_status, task_content, created_at
+        )
+        VALUES (
+        #{diaryId}, #{task.taskName}, #{task.taskType}, #{task.taskTime},
+        #{task.taskStatus}, #{task.taskContent}, CURRENT_TIMESTAMP
+        )
+    </insert>
+
     <update id="updateTasks">
         UPDATE cultivation_diary_task AS t
         JOIN cultivation_diary AS d ON d.diary_id = t.diary_id
