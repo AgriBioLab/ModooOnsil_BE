@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/members/availability").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/members").permitAll()
+                        // 사진 파일. img 태그는 JWT를 못 보내서 연다. 파일 이름이 UUID라 주소를 추측할 수 없다.
+                        .requestMatchers(HttpMethod.GET, "/files/**").permitAll()
                         // 오류 응답(JSON)이 401로 가려지지 않게 한다.
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

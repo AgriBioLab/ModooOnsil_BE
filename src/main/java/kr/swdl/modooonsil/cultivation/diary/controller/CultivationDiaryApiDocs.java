@@ -14,6 +14,7 @@ import kr.swdl.modooonsil.cultivation.diary.dto.CreateRequest;
 import kr.swdl.modooonsil.cultivation.diary.dto.DiaryDetailResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.StageOptionsResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.UpdateRequest;
+import kr.swdl.modooonsil.cultivation.diary.dto.UpdateTasksResponse;
 import kr.swdl.modooonsil.security.CustomUserDetails;
 import org.springframework.http.ProblemDetail;
 
@@ -67,7 +68,7 @@ public interface CultivationDiaryApiDocs {
                                @Parameter(description = "재배일지 ID", example = "1") Long diaryId);
 
     @Operation(summary = "재배일지 등록", description = "작업일 하나에 일지는 하나만 쓸 수 있다.")
-    @ApiResponse(responseCode = "201", description = "등록된 일지 ID")
+    @ApiResponse(responseCode = "201", description = "등록된 일지 ID와 작업 ID 목록(요청한 작업 순서)")
     @ApiResponse(responseCode = "400", description = "입력값 오류",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "진행 중인 내 작기가 아님",
@@ -77,17 +78,17 @@ public interface CultivationDiaryApiDocs {
     CreateDiaryResponse create(@Parameter(hidden = true) CustomUserDetails user, CreateRequest request);
 
     @Operation(summary = "재배일지 작업 수정",
-            description = "작업 목록 전체를 보낸다. taskId가 있으면 수정, 없으면 추가, 목록에 없는 기존 작업은 삭제된다.")
-    @ApiResponse(responseCode = "204", description = "수정 완료")
+            description = "작업 목록 전체를 보낸다. taskId가 있으면 수정, 없으면 추가, 목록에 없는 기존 작업은 그 사진과 함께 삭제된다.")
+    @ApiResponse(responseCode = "200", description = "저장된 작업 ID 목록(요청한 작업 순서)")
     @ApiResponse(responseCode = "400", description = "입력값 오류",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "404", description = "없거나 내 일지가 아님",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
-    void updateTasks(@Parameter(hidden = true) CustomUserDetails user,
-                     @Parameter(description = "재배일지 ID", example = "1") Long diaryId,
-                     UpdateRequest request);
+    UpdateTasksResponse updateTasks(@Parameter(hidden = true) CustomUserDetails user,
+                                    @Parameter(description = "재배일지 ID", example = "1") Long diaryId,
+                                    UpdateRequest request);
 
-    @Operation(summary = "재배일지 삭제")
+    @Operation(summary = "재배일지 삭제", description = "일지에 붙은 작업 사진도 함께 지운다.")
     @ApiResponse(responseCode = "204", description = "삭제 완료")
     @ApiResponse(responseCode = "404", description = "없거나 내 일지가 아님",
             content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
