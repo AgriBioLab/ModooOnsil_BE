@@ -9,6 +9,7 @@ import kr.swdl.modooonsil.cultivation.diary.dto.CreateDiaryResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.DiaryDetailResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.StageOptionsResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.UpdateRequest;
+import kr.swdl.modooonsil.cultivation.diary.dto.UpdateTasksResponse;
 import kr.swdl.modooonsil.cultivation.diary.service.CultivationDiaryService;
 import kr.swdl.modooonsil.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
@@ -76,10 +77,9 @@ public class CultivationDiaryRestController implements CultivationDiaryApiDocs {
     }
 
     @PutMapping("/{diaryId}/tasks")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateTasks(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long diaryId,
-                            @RequestBody UpdateRequest request) {
-        service.updateTasks(user.getMemberId(), diaryId, request.getTasks());
+    public UpdateTasksResponse updateTasks(@AuthenticationPrincipal CustomUserDetails user, @PathVariable Long diaryId,
+                                           @RequestBody UpdateRequest request) {
+        return new UpdateTasksResponse(service.updateTasks(user.getMemberId(), diaryId, request.getTasks()));
     }
 
     @DeleteMapping("/{diaryId}")
