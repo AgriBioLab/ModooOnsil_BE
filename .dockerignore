@@ -1,9 +1,29 @@
+# 빌드 결과·캐시
 .git
 .gradle
-.idea
 build
 out
+bin
+logs
+*.log
+
+# IDE
+.idea
+.vscode
+*.iml
+
+# 시크릿 (이미지에 넣지 않고 compose 환경변수로 주입한다)
 .env
 .env.*
 *.pem
 *.key
+*.p12
+
+# 런타임 데이터 (bind mount / volume으로 연결한다)
+uploads
+
+# 이미지에 필요 없는 파일
+.github
+Dockerfile
+.dockerignore
+README.md
