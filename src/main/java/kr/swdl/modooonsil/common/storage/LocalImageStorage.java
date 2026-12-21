@@ -20,7 +20,6 @@ import java.util.regex.Pattern;
  */
 @Component
 public class LocalImageStorage implements ImageStorage {
-    /** HEIC는 크롬·안드로이드에서 화면에 띄울 수 없어서 받지 않는다(아이폰은 사진을 고를 때 보통 JPEG로 바꿔 올린다). */
     private static final Set<String> EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
     /** 폴더 이름은 영문 소문자·숫자·하이픈과 /만 허용한다. 예: diary/1 */
     private static final Pattern DIRECTORY = Pattern.compile("[a-z0-9-]+(/[a-z0-9-]+)*");
