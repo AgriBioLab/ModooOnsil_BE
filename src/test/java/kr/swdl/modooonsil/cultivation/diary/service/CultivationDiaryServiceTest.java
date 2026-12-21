@@ -2,6 +2,7 @@ package kr.swdl.modooonsil.cultivation.diary.service;
 
 import kr.swdl.modooonsil.cultivation.diary.domain.CultivationDiary;
 import kr.swdl.modooonsil.cultivation.diary.domain.DiaryPlan;
+import kr.swdl.modooonsil.cultivation.diary.dto.CreateDiaryResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.CreateRequest;
 import kr.swdl.modooonsil.cultivation.diary.dto.DiaryDetailResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.StageOptionsResponse;
@@ -55,7 +56,7 @@ class CultivationDiaryServiceTest {
     @Test
     void 단계_변경_사유와_작업을_함께_등록한다() {
         Long diaryId = service.create(MEMBER_ID, new CreateRequest(planId, workDate,
-                "꽃눈유도기", " 꽃눈 관찰 ", List.of(task(null, "관수 작업", 9))));
+                "꽃눈유도기", " 꽃눈 관찰 ", List.of(task(null, "관수 작업", 9)))).getDiaryId();
 
         DiaryDetailResponse saved = service.findDetail(MEMBER_ID, diaryId);
         assertThat(saved.getDiary().getWorkedAt()).isEqualTo(workDate.atStartOfDay());
@@ -68,7 +69,7 @@ class CultivationDiaryServiceTest {
     @Test
     void 같은_작기의_같은_날짜에_일지를_두_번_등록할_수_없다() {
         CreateRequest request = new CreateRequest(planId, workDate, "영양생장기", null, List.of());
-        Long diaryId = service.create(MEMBER_ID, request);
+        Long diaryId = service.create(MEMBER_ID, request).getDiaryId();
 
         assertThatThrownBy(() -> service.create(MEMBER_ID, request))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
@@ -112,11 +113,35 @@ class CultivationDiaryServiceTest {
     }
 
     @Test
+    void 등록하면_요청한_작업_순서대로_작업_ID를_돌려준다() {
+        // 시간 순서와 다르게 보내도 응답은 요청 순서를 따른다.
+        CreateDiaryResponse created = service.create(MEMBER_ID, new CreateRequest(planId, workDate, "영양생장기", null,
+                List.of(task(null, "늦은 작업", 11), task(null, "이른 작업", 8))));
+
+        List<CultivationDiaryTask> tasks = service.findDetail(MEMBER_ID, created.getDiaryId()).getTasks();
+        Long earlyId = tasks.get(0).getTaskId();
+        Long lateId = tasks.get(1).getTaskId();
+        assertThat(created.getTaskIds()).containsExactly(lateId, earlyId);
+    }
+
+    @Test
+    void 수정하면_기존_작업과_새_작업의_ID를_요청_순서대로_돌려준다() {
+        Long diaryId = createDiary(List.of(task(null, "기존 작업", 8)));
+        Long existingId = service.findDetail(MEMBER_ID, diaryId).getTasks().getFirst().getTaskId();
+
+        List<Long> taskIds = service.updateTasks(MEMBER_ID, diaryId,
+                List.of(task(null, "새 작업", 11), task(existingId, "기존 작업", 8)));
+
+        assertThat(taskIds).hasSize(2).doesNotContainNull();
+        assertThat(taskIds.get(1)).isEqualTo(existingId);
+    }
+
+    @Test
     void 다른_일지의_작업_식별자를_수정에_사용할_수_없다() {
         Long diaryId = createDiary(List.of(task(null, "기존 작업", 8)));
         Long otherPlanId = createActivePlan("다른 일지의 작기");
         Long otherDiaryId = service.create(MEMBER_ID, new CreateRequest(otherPlanId, workDate, "영양생장기", null,
-                List.of(task(null, "다른 일지 작업", 9))));
+                List.of(task(null, "다른 일지 작업", 9)))).getDiaryId();
         Long otherTaskId = service.findDetail(MEMBER_ID, otherDiaryId).getTasks().getFirst().getTaskId();
 
         assertThatThrownBy(() -> service.updateTasks(MEMBER_ID, diaryId, List.of(task(otherTaskId, "변경 시도", 9))))
@@ -208,7 +233,7 @@ class CultivationDiaryServiceTest {
     }
 
     private Long createDiary(List<TaskInput> tasks) {
-        return service.create(MEMBER_ID, new CreateRequest(planId, workDate, "영양생장기", null, tasks));
+        return service.create(MEMBER_ID, new CreateRequest(planId, workDate, "영양생장기", null, tasks)).getDiaryId();
     }
 
     private TaskInput task(Long id, String name, int hour) {

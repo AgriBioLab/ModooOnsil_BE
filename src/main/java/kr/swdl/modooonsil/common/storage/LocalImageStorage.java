@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  */
 @Component
 public class LocalImageStorage implements ImageStorage {
-    private static final Set<String> EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp", "heic");
+    private static final Set<String> EXTENSIONS = Set.of("jpg", "jpeg", "png", "webp");
     /** 폴더 이름은 영문 소문자·숫자·하이픈과 /만 허용한다. 예: diary/1 */
     private static final Pattern DIRECTORY = Pattern.compile("[a-z0-9-]+(/[a-z0-9-]+)*");
 
@@ -40,7 +40,7 @@ public class LocalImageStorage implements ImageStorage {
         }
         String extension = extensionOf(file.getOriginalFilename());
         if (!EXTENSIONS.contains(extension)) {
-            throw new IllegalArgumentException("jpg, jpeg, png, webp, heic 파일만 올릴 수 있습니다.");
+            throw new IllegalArgumentException("jpg, jpeg, png, webp 파일만 올릴 수 있습니다.");
         }
 
         // 원래 파일 이름은 겹치거나 이상한 문자가 있을 수 있어서 쓰지 않고, UUID로 새 이름을 만든다.

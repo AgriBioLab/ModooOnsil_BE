@@ -57,6 +57,7 @@ class LocalImageStorageTest {
     void 허용하지_않는_확장자는_저장하지_않는다() {
         assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("script.html")));
         assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("확장자없음")));
+        assertThrows(IllegalArgumentException.class, () -> storage.save("diary/1", photo("아이폰.heic")));
     }
 
     @Test

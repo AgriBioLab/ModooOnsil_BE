@@ -72,7 +72,7 @@ public class CultivationDiaryRestController implements CultivationDiaryApiDocs {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CreateDiaryResponse create(@AuthenticationPrincipal CustomUserDetails user, @RequestBody CreateRequest request) {
-        return new CreateDiaryResponse(service.create(user.getMemberId(), request));
+        return service.create(user.getMemberId(), request);
     }
 
     @PutMapping("/{diaryId}/tasks")

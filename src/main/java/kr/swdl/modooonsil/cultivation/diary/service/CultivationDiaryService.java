@@ -7,11 +7,13 @@ import kr.swdl.modooonsil.cultivation.diary.domain.CultivationDiary;
 import kr.swdl.modooonsil.cultivation.diary.domain.DiaryPlan;
 import kr.swdl.modooonsil.cultivation.diary.domain.FindAllCultivationDiaryVO;
 import kr.swdl.modooonsil.cultivation.diary.domain.FindCultivationDiaryDetailVO;
+import kr.swdl.modooonsil.cultivation.diary.dto.CreateDiaryResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.CreateRequest;
 import kr.swdl.modooonsil.cultivation.diary.dto.DiaryDetailResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.StageOptionsResponse;
 import kr.swdl.modooonsil.cultivation.diary.dto.TaskInput;
 import kr.swdl.modooonsil.cultivation.diary.repository.CultivationDiaryRepository;
+import kr.swdl.modooonsil.cultivation.diary.task.service.CultivationDiaryTaskImageService;
 import kr.swdl.modooonsil.cultivation.diary.task.service.CultivationDiaryTaskService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -28,6 +30,7 @@ public class CultivationDiaryService {
     private static final List<String> STAGES = List.of("영양생장기", "꽃눈유도기", "생식생장기");
     private final CultivationDiaryRepository repository;
     private final CultivationDiaryTaskService taskService;
+    private final CultivationDiaryTaskImageService imageService;
 
     public List<FindAllCultivationDiaryVO> findAll(Long memberId, String planName, String cropName,
                                                    String varietyName, LocalDate workedDate, String greenhouseName) {
@@ -67,8 +70,9 @@ public class CultivationDiaryService {
         return new StageOptionsResponse(currentStage, nextStage, duplicate);
     }
 
+    /** 일지와 작업을 등록한다. 응답의 taskIds는 요청한 작업 순서와 같다. */
     @Transactional
-    public Long create(Long memberId, CreateRequest request) {
+    public CreateDiaryResponse create(Long memberId, CreateRequest request) {
         if (request.getPlanId() == null || repository.lockActivePlan(memberId, request.getPlanId()) == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "진행 중인 작기를 찾을 수 없습니다.");
         }
@@ -94,22 +98,26 @@ public class CultivationDiaryService {
         if (diary.getDiaryId() == null) {
             throw new IllegalStateException("재배일지 등록 후 식별자를 받지 못했습니다.");
         }
-        taskService.save(memberId, diary.getDiaryId(), request.getWorkedDate(), request.getTasks(), false);
-        return diary.getDiaryId();
+        List<Long> taskIds = taskService.save(memberId, diary.getDiaryId(), request.getWorkedDate(), request.getTasks(), false);
+        return new CreateDiaryResponse(diary.getDiaryId(), taskIds);
     }
 
+    /** 일지의 작업 목록을 통째로 바꾼다. 요청한 작업 순서대로 작업 ID 목록을 돌려준다. */
     @Transactional
-    public void updateTasks(Long memberId, Long diaryId, List<TaskInput> tasks) {
+    public List<Long> updateTasks(Long memberId, Long diaryId, List<TaskInput> tasks) {
         lockDiary(memberId, diaryId);
         LocalDate workedDate = requireDiary(memberId, diaryId).getWorkedAt().toLocalDate();
-        taskService.save(memberId, diaryId, workedDate, tasks, true);
+        List<Long> taskIds = taskService.save(memberId, diaryId, workedDate, tasks, true);
         repository.touchDiary(diaryId);
+        return taskIds;
     }
 
     @Transactional
     public void delete(Long memberId, Long diaryId) {
         lockDiary(memberId, diaryId);
         requireDiary(memberId, diaryId);
+        // 일지는 소프트 삭제지만, 사진은 파일 공간을 차지하므로 실제로 지운다.
+        imageService.deleteByDiaryId(memberId, diaryId);
         repository.deleteDiaryById(memberId, diaryId);
     }
 

@@ -22,13 +22,19 @@ public class CultivationDiaryTaskService {
     private static final Set<String> TYPES = Set.of("관수", "방제", "환경 조절", "생육 관리", "기타");
     private static final Set<String> STATUSES = Set.of("완료", "미완료");
     private final CultivationDiaryTaskRepository repository;
+    private final CultivationDiaryTaskImageService imageService;
 
     public List<CultivationDiaryTask> findAll(Long memberId, Long diaryId) {
         return repository.findAllByDiaryId(memberId, diaryId);
     }
 
+    /**
+     * 작업 목록을 저장하고, 요청한 작업 순서대로 작업 ID 목록을 돌려준다.
+     * 새 작업(taskId가 null)도 저장 후 생성된 ID가 들어가므로, FE는 이 ID로 바로 사진을 올릴 수 있다.
+     * 수정(editing=true)일 때 요청에서 빠진 기존 작업은 지우고, 그 작업의 사진도 함께 지운다.
+     */
     @Transactional(propagation = Propagation.MANDATORY)
-    public void save(Long memberId, Long diaryId, LocalDate workedDate, List<TaskInput> tasks, boolean editing) {
+    public List<Long> save(Long memberId, Long diaryId, LocalDate workedDate, List<TaskInput> tasks, boolean editing) {
         if (tasks == null) {
             throw invalid("작업 목록을 입력하세요.");
         }
@@ -39,8 +45,11 @@ public class CultivationDiaryTaskService {
 
         List<CultivationDiaryTask> added = new ArrayList<>();
         List<CultivationDiaryTask> updated = new ArrayList<>();
+        // 요청 순서를 그대로 기억해 두었다가, 저장이 끝난 뒤 이 순서대로 ID를 돌려준다.
+        List<CultivationDiaryTask> saved = new ArrayList<>();
         for (TaskInput input : tasks) {
             CultivationDiaryTask task = validate(input, workedDate);
+            saved.add(task);
             if (task.getTaskId() == null) {
                 added.add(task);
             } else if (removedIds.remove(task.getTaskId())) {
@@ -50,9 +59,15 @@ public class CultivationDiaryTaskService {
             }
         }
 
-        if (!removedIds.isEmpty()) repository.deleteTasks(memberId, diaryId, List.copyOf(removedIds));
+        if (!removedIds.isEmpty()) {
+            imageService.deleteByTaskIds(memberId, diaryId, removedIds);
+            repository.deleteTasks(memberId, diaryId, List.copyOf(removedIds));
+        }
         if (!updated.isEmpty()) repository.updateTasks(memberId, diaryId, updated);
-        if (!added.isEmpty()) repository.addTasks(diaryId, added);
+        // 한 건씩 넣어야 DB가 만든 ID가 각 task 객체에 채워진다.
+        added.forEach(task -> repository.addTask(diaryId, task));
+
+        return saved.stream().map(CultivationDiaryTask::getTaskId).toList();
     }
 
     private CultivationDiaryTask validate(TaskInput input, LocalDate workedDate) {
