@@ -32,6 +32,12 @@ public class CultivationTaskTemplateService {
         return template;
     }
 
+    public boolean isTemplateNameAvailable(Long memberId, String templateName, Long excludeId) {
+        return !cultivationTaskTemplateRepository.existTemplateName(TaskTemplate.builder()
+                .memberId(memberId).templateName(requireTemplateName(templateName)).templateId(excludeId)
+                .build());
+    }
+
     @Transactional
     public int updateTaskTemplate(TaskTemplate taskTemplate) {
         TaskTemplate template = validate(taskTemplate, taskTemplate.getTemplateId());
@@ -60,14 +66,11 @@ public class CultivationTaskTemplateService {
     }
 
     private TaskTemplate validate(TaskTemplate input, Long templateId) {
-        String templateName = stripToNull(input.getTemplateName());
+        String templateName = requireTemplateName(input.getTemplateName());
         String taskName = stripToNull(input.getTaskName());
         String taskType = stripToNull(input.getTaskType());
         String taskContent = stripToNull(input.getTaskContent());
 
-        if (templateName == null || templateName.length() > 100) {
-            throw invalid("템플릿 이름을 100자 이내로 입력하세요.");
-        }
         if (taskName != null && taskName.length() > 100) {
             throw invalid("작업명을 100자 이내로 입력하세요.");
         }
@@ -86,6 +89,14 @@ public class CultivationTaskTemplateService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 존재하는 템플릿 이름입니다.");
         }
         return template;
+    }
+
+    private String requireTemplateName(String value) {
+        String templateName = stripToNull(value);
+        if (templateName == null || templateName.length() > 100) {
+            throw invalid("템플릿 이름을 100자 이내로 입력하세요.");
+        }
+        return templateName;
     }
 
     private String stripToNull(String value) {

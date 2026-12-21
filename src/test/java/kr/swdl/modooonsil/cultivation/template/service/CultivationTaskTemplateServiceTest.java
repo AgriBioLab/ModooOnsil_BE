@@ -75,6 +75,27 @@ class CultivationTaskTemplateServiceTest {
         assertStatus(HttpStatus.NOT_FOUND, () -> service.findByMemberIdAndTemplateId(OTHER_MEMBER_ID, TEMPLATE_ID));
     }
 
+    // ───────────────────────── 이름 사용 가능 여부 ─────────────────────────
+
+    @Test
+    void 내가_쓰지_않는_이름만_사용할_수_있다() {
+        assertThat(service.isTemplateNameAvailable(MEMBER_ID, "오후 관수", null)).isTrue();
+        assertThat(service.isTemplateNameAvailable(MEMBER_ID, " 오전 관수 ", null)).isFalse();
+        assertThat(service.isTemplateNameAvailable(EMPTY_MEMBER_ID, "오전 관수", null)).isTrue();
+    }
+
+    @Test
+    void 수정_중인_템플릿의_이름은_사용할_수_있다() {
+        assertThat(service.isTemplateNameAvailable(MEMBER_ID, "오전 관수", TEMPLATE_ID)).isTrue();
+        assertThat(service.isTemplateNameAvailable(MEMBER_ID, "주간 방제", TEMPLATE_ID)).isFalse();
+    }
+
+    @Test
+    void 이름이_비었거나_너무_길면_사용_가능_여부를_확인할_수_없다() {
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.isTemplateNameAvailable(MEMBER_ID, " ", null));
+        assertStatus(HttpStatus.BAD_REQUEST, () -> service.isTemplateNameAvailable(MEMBER_ID, "가".repeat(101), null));
+    }
+
     // ───────────────────────── 등록 ─────────────────────────
 
     @Test
