@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "properties": {
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "taskName": { "type": "string" },
+          "taskType": { "type": "string", "enum": ["관수", "방제", "환경 조절", "생육 관리", "기타"] },
+          "taskTime": { "type": ["string", "null"], "description": "HH:mm 또는 null" },
+          "taskStatus": { "type": ["string", "null"], "description": "완료, 미완료 또는 null" },
+          "taskContent": { "type": "string" },
+          "sourceText": { "type": "string" }
+        },
+        "required": ["taskName", "taskType", "taskTime", "taskStatus", "taskContent", "sourceText"]
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "enum": ["FUTURE_TASK", "OTHER_DAY_TASK", "NOT_A_TASK"] },
+          "sourceText": { "type": "string" }
+        },
+        "required": ["reason", "sourceText"]
+      }
+    }
+  },
+  "required": ["tasks", "excluded"]
+}

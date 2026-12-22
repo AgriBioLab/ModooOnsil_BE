@@ -19,8 +19,8 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class CultivationDiaryTaskService {
-    private static final Set<String> TYPES = Set.of("관수", "방제", "환경 조절", "생육 관리", "기타");
-    private static final Set<String> STATUSES = Set.of("완료", "미완료");
+    static final Set<String> TYPES = Set.of("관수", "방제", "환경 조절", "생육 관리", "기타");
+    static final Set<String> STATUSES = Set.of("완료", "미완료");
     private final CultivationDiaryTaskRepository repository;
     private final CultivationDiaryTaskImageService imageService;
 
