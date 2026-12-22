@@ -44,3 +44,8 @@ mybatis:
   mapper-locations: classpath:mappers/**/*.xml
   configuration:
     map-underscore-to-camel-case: true
+
+gemini:
+  api-url: ${GEMINI_API_URL:https://generativelanguage.googleapis.com/v1beta/interactions}
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
