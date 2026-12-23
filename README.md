@@ -50,10 +50,12 @@ MariaDB에 데이터베이스를 만들고 아래 순서로 SQL을 실행합니�
 
 ```bash
 mysql -u <계정> -p <DB이름> < .github/sql/schema.sql    # 테이블 생성
+mysql -u <계정> -p <DB이름> < .github/sql/crop.sql      # 품목·생육단계 기준 (작기 등록에 필요)
 mysql -u <계정> -p <DB이름> < .github/sql/fixtures.sql  # 시연용 더미 데이터 (선택)
 ```
 
 - `schema.sql`은 기존 테이블을 `DROP` 후 다시 만듭니다. 이미 쓰고 있는 공용 DB에는 실행하지 않습니다.
+- `crop.sql`은 같은 번호의 품목·기준이 있으면 값만 갱신하므로 여러 번 실행해도 됩니다.
 - 더미 데이터 계정은 로그인할 수 없으므로, 로그인은 회원가입으로 만든 계정으로 합니다.
 
 ### 3. 환경변수 (`.env`)
