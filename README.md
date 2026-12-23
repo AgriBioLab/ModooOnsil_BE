@@ -114,13 +114,6 @@ docker run --rm -p 8881:8881 --env-file .env -e UPLOAD_DIR=/app/uploads -v ./upl
 - 이미지 빌드에서는 테스트를 건너뜁니다 (`bootJar -x test`).
 - 컨테이너 안의 `localhost`는 컨테이너 자신입니다. `.env`의 `DB_URL`은 DB가 있는 주소(같은 compose면 서비스 이름, 내 PC의 DB면 `host.docker.internal`)로 바꿉니다.
 - 사진이 컨테이너와 함께 지워지지 않도록 `/app/uploads`에 볼륨을 연결합니다.
-- MariaDB도 컨테이너로 띄우면 `schema.sql`, `crop.sql`을 `/docker-entrypoint-initdb.d`에 연결해 초기 데이터를 넣습니다. 이름순으로 실행되므로 번호를 붙이고, DB 볼륨이 비어 있는 첫 실행 때만 적용됩니다.
-
-```yaml
-# docker-compose.yml의 db.volumes (compose 파일이 저장소 상위 폴더에 있을 때)
-- ./ModooOnsil_BE/.github/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-- ./ModooOnsil_BE/.github/sql/crop.sql:/docker-entrypoint-initdb.d/02-crop.sql:ro
-```
 
 ### 5. API 문서 (Swagger)
 
